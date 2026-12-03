@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module E - קריאה מודרכת לפי רמה</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="reading.css">
+</head>
+<body>
+<main>
+<h1>קריאה מודרכת לפי רמה</h1>
+<p class="fact">קטעי קריאה ברמות 3, 4 ו-5 יחידות · כל קטע משלב את מילות השבוע מתוכנית Module E</p>
+<div class="card">
+<p>בכל דף בוחרים רמה (3, 4 או 5 יח״ל) וקוראים קטע באנגלית. נוגעים בכל מילה כדי לשמוע את ההגייה ולראות תרגום לעברית, או מאזינים לכל הקטע. המילים המסומנות הן מילות השבוע מהרשימה הרשמית.</p>
+<div class="note warn">אין סאונד? פתחו את הקישור בדפדפן רגיל (Chrome או Safari) ולא בתוך וואטסאפ, ובדקו שהטלפון לא על שקט.</div>
+</div>
+<div class="card">
+<h2>השבועות</h2>
+<div id="weeks"></div>
+</div>
+<div class="card">
+<h2>חשוב לדעת</h2>
+<div class="note warn">הקטעים, התרגומים וההסברים נכתבו לצורכי תרגול ואינם חומר רשמי של משרד החינוך. המילים המסומנות הן מתוך הרשימות הרשמיות. מומלץ שהמורה יעבור על התרגומים.</div>
+<p><a href="index.html">חזרה לתוכנית המילים השבועית</a></p>
+</div>
+<p class="closing">נבנה עבור קבוצת הלימוד של דניאל. דצמבר 2026.</p>
+</main>
+<script src="reading-data.js"></script>
+<script>
+(function(){
+var box=document.getElementById("weeks");
+READING.weeks.forEach(function(w){
+ var a=document.createElement("a");a.className="wk";a.href="reading-week.html?w="+w.number;
+ var b=document.createElement("b");b.textContent=w.label;
+ var s=document.createElement("span");s.textContent=w.fact+" · קטעים ברמות 3, 4 ו-5 יח״ל";
+ a.appendChild(b);a.appendChild(s);box.appendChild(a);
+});
+})();
+</script>
+</body>
+</html>
