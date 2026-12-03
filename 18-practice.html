@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגול Module E - כרטיסיות, חידון והקלדה</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-width:44px;min-height:44px;border:1px solid #bbb;background:#fff;border-radius:10px;font-size:1rem;font-family:inherit;cursor:pointer;padding:6px 10px}
+.chip.wide{padding:6px 16px}
+.chip.on{background:#12304f;color:#fff;border-color:#12304f}
+.panel{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}
+.card{width:100%;min-height:120px;border:1px solid #c9dbf0;background:#eef4fb;border-radius:12px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;margin:10px 0}
+.card .en{font-size:1.4rem;font-weight:700;color:#12304f}
+.card .he{font-size:1.3rem;font-weight:700}
+.card small{color:#6b5f57}
+.btn{display:inline-block;min-height:46px;border:0;border-radius:10px;background:#111;color:#fff;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;padding:10px 18px;margin:6px 4px}
+.btn.alt{background:#fff;color:#111;border:1px solid #bbb}
+.opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.opt{min-height:46px;border:1px solid #bbb;background:#fff;border-radius:10px;font-size:1.05rem;font-family:inherit;cursor:pointer;padding:8px}
+.opt.good{background:#e8f6ec;border-color:#3c9d5d}
+.opt.bad{background:#fdecea;border-color:#d9534f}
+.inp{width:100%;min-height:46px;font-size:1.1rem;padding:8px;border:1px solid #bbb;border-radius:10px;margin:8px 0;font-family:inherit}
+.muted{color:#6b5f57;font-size:.9rem}
+.big{font-size:1.3rem;font-weight:700}
+.ok{color:#3c9d5d}.no{color:#d9534f}
+.lnk{display:inline-block;margin:6px 0}
+.row2{display:flex;justify-content:center;gap:8px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>var WEEKS=[{"n": 1, "label": "שבוע 1 - מתחילים מהבסיס", "words": [{"en": "access", "he": "גישה"}, {"en": "account", "he": "חשבון"}, {"en": "age", "he": "גיל"}, {"en": "alarm", "he": "אזעקה / שעון מעורר"}, {"en": "average", "he": "ממוצע"}, {"en": "bank", "he": "בנק"}, {"en": "bell", "he": "פעמון"}, {"en": "bench", "he": "ספסל"}, {"en": "bitter", "he": "מר"}, {"en": "blame", "he": "האשמה"}, {"en": "branch", "he": "ענף / סניף"}, {"en": "brick", "he": "לבנה"}, {"en": "cave", "he": "מערה"}, {"en": "clothing", "he": "ביגוד"}, {"en": "coach", "he": "מאמן"}, {"en": "cold", "he": "קר"}, {"en": "common", "he": "נפוץ"}, {"en": "copy", "he": "להעתיק"}, {"en": "cover", "he": "לכסות"}, {"en": "cross", "he": "לחצות"}], "url": "origweek.html?w=1"}, {"n": 2, "label": "שבוע 2 - אירועים ומקומות", "words": [{"en": "crash", "he": "התרסקות"}, {"en": "cure", "he": "לרפא"}, {"en": "date", "he": "תאריך"}, {"en": "deaf", "he": "חירש"}, {"en": "debt", "he": "חוב"}, {"en": "decade", "he": "עשור"}, {"en": "deck", "he": "סיפון / חפיסה"}, {"en": "degree", "he": "תואר / מעלה"}, {"en": "deliver", "he": "למסור"}, {"en": "design", "he": "לעצב"}, {"en": "disaster", "he": "אסון"}, {"en": "disk", "he": "דיסק"}, {"en": "dozen", "he": "תריסר"}, {"en": "drive", "he": "לנהוג"}, {"en": "drop", "he": "ליפול / טיפה"}, {"en": "earth", "he": "כדור הארץ"}, {"en": "earthquake", "he": "רעידת אדמה"}, {"en": "educate", "he": "לחנך"}, {"en": "elbow", "he": "מרפק"}, {"en": "enter", "he": "להיכנס"}], "url": "origweek.html?w=2"}, {"n": 3, "label": "שבוע 3 - בריחה, חדשות ומסעות", "words": [{"en": "escape", "he": "לברוח"}, {"en": "essay", "he": "חיבור"}, {"en": "event", "he": "אירוע"}, {"en": "exchange", "he": "להחליף"}, {"en": "expense", "he": "הוצאה"}, {"en": "explode", "he": "להתפוצץ"}, {"en": "export", "he": "ייצוא"}, {"en": "fare", "he": "מחיר נסיעה"}, {"en": "fasten", "he": "לקשור / לחבר"}, {"en": "feedback", "he": "משוב"}, {"en": "fetch", "he": "להביא"}, {"en": "final", "he": "סופי"}, {"en": "fire", "he": "אש"}, {"en": "flood", "he": "שיטפון"}, {"en": "flu", "he": "שפעת"}, {"en": "fly", "he": "לעוף"}, {"en": "focus", "he": "להתמקד"}, {"en": "fold", "he": "לקפל"}, {"en": "follow", "he": "לעקוב"}, {"en": "fool", "he": "שוטה / להטעות"}], "url": "origweek.html?w=3"}, {"n": 4, "label": "שבוע 4 - אנשים ורגשות", "words": [{"en": "force", "he": "כוח / לכפות"}, {"en": "frequent", "he": "תכוף"}, {"en": "fresh", "he": "טרי"}, {"en": "frighten", "he": "להפחיד"}, {"en": "frozen", "he": "קפוא"}, {"en": "gain", "he": "להרוויח / לצבור"}, {"en": "garage", "he": "מוסך"}, {"en": "gate", "he": "שער"}, {"en": "generous", "he": "נדיב"}, {"en": "generation", "he": "דור"}, {"en": "ghost", "he": "רוח רפאים"}, {"en": "giant", "he": "ענק"}, {"en": "grab", "he": "לחטוף / לתפוס"}, {"en": "grateful", "he": "אסיר תודה"}, {"en": "guidance", "he": "הדרכה"}, {"en": "harbor", "he": "נמל"}, {"en": "hidden", "he": "מוסתר"}, {"en": "honesty", "he": "יושר"}, {"en": "hunt", "he": "לצוד"}, {"en": "ideal", "he": "אידיאלי"}], "url": "origweek.html?w=4"}, {"n": 5, "label": "שבוע 5 - חדשות ואירועים", "words": [{"en": "image", "he": "תמונה / דימוי"}, {"en": "incident", "he": "אירוע"}, {"en": "incredible", "he": "מדהים"}, {"en": "infection", "he": "זיהום"}, {"en": "insult", "he": "עלבון / להעליב"}, {"en": "insurance", "he": "ביטוח"}, {"en": "interrupt", "he": "להפריע / לקטוע"}, {"en": "introduce", "he": "להציג / להכיר"}, {"en": "invest", "he": "להשקיע"}, {"en": "journalist", "he": "עיתונאי"}, {"en": "judgment", "he": "שיקול דעת"}, {"en": "jury", "he": "חבר מושבעים"}, {"en": "keen", "he": "להוט"}, {"en": "knowledge", "he": "ידע"}, {"en": "lack", "he": "חוסר"}, {"en": "landscape", "he": "נוף"}, {"en": "lecture", "he": "הרצאה"}, {"en": "lightning", "he": "ברק"}, {"en": "loan", "he": "הלוואה"}, {"en": "lonely", "he": "בודד"}], "url": "origweek.html?w=5"}, {"n": 6, "label": "שבוע 6 - תיאור וביטוי", "words": [{"en": "magnificent", "he": "מפואר"}, {"en": "material", "he": "חומר / בד"}, {"en": "measure", "he": "למדוד"}, {"en": "mention", "he": "להזכיר"}, {"en": "mess", "he": "בלגן"}, {"en": "mood", "he": "מצב רוח"}, {"en": "mystery", "he": "תעלומה"}, {"en": "nasty", "he": "מגעיל"}, {"en": "native", "he": "יליד"}, {"en": "nature", "he": "טבע"}, {"en": "neat", "he": "מסודר"}, {"en": "nightmare", "he": "סיוט"}, {"en": "nonsense", "he": "שטויות"}, {"en": "notice", "he": "לשים לב"}, {"en": "occupation", "he": "עיסוק / מקצוע"}, {"en": "official", "he": "רשמי"}, {"en": "operate", "he": "להפעיל"}, {"en": "organization", "he": "ארגון"}, {"en": "outstanding", "he": "יוצא דופן"}, {"en": "painful", "he": "כואב"}], "url": "origweek.html?w=6"}, {"n": 7, "label": "שבוע 7 - חברה וסביבה", "words": [{"en": "participate", "he": "להשתתף"}, {"en": "particular", "he": "מסוים"}, {"en": "passage", "he": "קטע / מעבר"}, {"en": "peaceful", "he": "שליו"}, {"en": "penalty", "he": "עונש / בעיטת עונשין"}, {"en": "perform", "he": "לבצע / להופיע"}, {"en": "personality", "he": "אישיות"}, {"en": "policy", "he": "מדיניות"}, {"en": "pollution", "he": "זיהום"}, {"en": "popular", "he": "פופולרי"}, {"en": "population", "he": "אוכלוסייה"}, {"en": "potential", "he": "פוטנציאל"}, {"en": "pressure", "he": "לחץ"}, {"en": "prevent", "he": "למנוע"}, {"en": "pride", "he": "גאווה"}, {"en": "priority", "he": "עדיפות"}, {"en": "produce", "he": "לייצר"}, {"en": "protest", "he": "מחאה"}, {"en": "punish", "he": "להעניש"}, {"en": "purpose", "he": "מטרה"}], "url": "origweek.html?w=7"}, {"n": 8, "label": "שבוע 8 - עבודה, שירות וקשרים", "words": [{"en": "quality", "he": "איכות"}, {"en": "quarrel", "he": "ריב"}, {"en": "range", "he": "טווח / מגוון"}, {"en": "reasonable", "he": "סביר"}, {"en": "recommend", "he": "להמליץ"}, {"en": "recycle", "he": "למחזר"}, {"en": "reflect", "he": "לשקף / להרהר"}, {"en": "refund", "he": "החזר כספי"}, {"en": "region", "he": "אזור"}, {"en": "regret", "he": "חרטה / להתחרט"}, {"en": "relevant", "he": "רלוונטי"}, {"en": "reliable", "he": "אמין"}, {"en": "remote", "he": "מרוחק"}, {"en": "replace", "he": "להחליף"}, {"en": "request", "he": "בקשה"}, {"en": "rescue", "he": "להציל"}, {"en": "research", "he": "מחקר"}, {"en": "reserve", "he": "להזמין מראש"}, {"en": "respect", "he": "כבוד"}, {"en": "retire", "he": "לפרוש"}], "url": "origweek.html?w=8"}, {"n": 9, "label": "שבוע 9 - חברה והבנה", "words": [{"en": "review", "he": "ביקורת / לחזור על"}, {"en": "risk", "he": "סיכון"}, {"en": "role", "he": "תפקיד"}, {"en": "rude", "he": "גס"}, {"en": "rural", "he": "כפרי"}, {"en": "salary", "he": "משכורת"}, {"en": "satisfy", "he": "לספק / לשביע רצון"}, {"en": "scandal", "he": "שערורייה"}, {"en": "schedule", "he": "לוח זמנים"}, {"en": "sensitive", "he": "רגיש"}, {"en": "separate", "he": "להפריד"}, {"en": "significant", "he": "משמעותי"}, {"en": "similarity", "he": "דמיון"}, {"en": "skilled", "he": "מיומן"}, {"en": "society", "he": "חברה"}, {"en": "specific", "he": "ספציפי"}, {"en": "spirit", "he": "רוח"}, {"en": "strict", "he": "קפדן"}, {"en": "struggle", "he": "מאבק"}, {"en": "structure", "he": "מבנה"}], "url": null}, {"n": 10, "label": "שבוע 10 - ברמה של הבגרות", "words": [{"en": "support", "he": "לתמוך"}, {"en": "survive", "he": "לשרוד"}, {"en": "suspect", "he": "לחשוד"}, {"en": "symbol", "he": "סמל"}, {"en": "theory", "he": "תאוריה"}, {"en": "tough", "he": "קשוח"}, {"en": "trade", "he": "סחר"}, {"en": "tragedy", "he": "טרגדיה"}, {"en": "transfer", "he": "להעביר"}, {"en": "treatment", "he": "טיפול"}, {"en": "unique", "he": "ייחודי"}, {"en": "unexpected", "he": "בלתי צפוי"}, {"en": "unfortunately", "he": "לצערי"}, {"en": "urban", "he": "עירוני"}, {"en": "urgent", "he": "דחוף"}, {"en": "victim", "he": "קורבן"}, {"en": "vision", "he": "חזון / ראייה"}, {"en": "weapon", "he": "נשק"}, {"en": "wealth", "he": "עושר"}, {"en": "worthwhile", "he": "משתלם"}], "url": null}];
+</script>
+<script>
+(function(){
+var ALL=WEEKS.flatMap(function(w){return w.words});
+var app=document.getElementById("app");
+function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t}return b}
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+
+var wk=1, mode="cards";
+function speak(t){
+ if(!("speechSynthesis" in window))return;
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=0.85;speechSynthesis.speak(u)}catch(e){}
+}
+
+function header(){
+ var c=el("section","card");
+ c.appendChild(el("h1",null,"תרגול Module E"));
+ c.appendChild(el("p","fact","10 שבועות · 200 מילים"));
+ c.appendChild(el("p",null,"בוחרים שבוע ושיטת תרגול: כרטיסיות, חידון רב-ברירה או הקלדה. אפשר גם לערבב את כל השבועות."));
+ app.appendChild(c);
+}
+
+function weekPicker(){
+ var c=el("section","card");c.appendChild(el("h2",null,"בחרו שבוע"));
+ var chips=el("div","chips");
+ WEEKS.forEach(function(w){
+  var b=el("button","chip"+(wk===w.n?" on":""),String(w.n));b.type="button";
+  b.onclick=function(){wk=w.n;render()};chips.appendChild(b);
+ });
+ var all=el("button","chip wide"+(wk===0?" on":""),"כולם");all.type="button";
+ all.onclick=function(){wk=0;render()};chips.appendChild(all);
+ c.appendChild(chips);
+ var cur=wk===0?null:WEEKS.filter(function(w){return w.n===wk})[0];
+ c.appendChild(el("p","muted",wk===0?"כל 10 השבועות":cur.label));
+ if(cur&&cur.url){var a=el("a","lnk","לדף הלימוד של שבוע "+wk+" (משפטים, פסקה, סיפור ובוחן) ←");a.href=cur.url;a.target="_blank";a.rel="noreferrer";c.appendChild(a)}
+ app.appendChild(c);
+}
+
+function modePicker(){
+ var c=el("section","card");c.appendChild(el("h2",null,"שיטת תרגול"));
+ var chips=el("div","chips");
+ [["cards","כרטיסיות"],["quiz","חידון"],["type","הקלדה"]].forEach(function(m){
+  var b=el("button","chip wide"+(mode===m[0]?" on":""),m[1]);b.type="button";
+  b.onclick=function(){mode=m[0];render()};chips.appendChild(b);
+ });
+ c.appendChild(chips);
+ app.appendChild(c);
+ var p=el("div");app.appendChild(p);
+ var words=wk===0?ALL.slice():WEEKS.filter(function(w){return w.n===wk})[0].words;
+ if(mode==="cards")renderCards(p,words);
+ else if(mode==="quiz")renderQuiz(p,words);
+ else renderTyping(p,words);
+}
+
+function renderCards(p,words){
+ var deck=shuffle(words),i=0,flip=false,known=0,again=[];
+ function draw(){
+  p.innerHTML="";
+  var panel=el("div","panel");
+  if(i>=deck.length){
+   panel.appendChild(el("p","big","סיימת! ידעת "+known+" מתוך "+deck.length));
+   if(again.length){var b1=el("button","btn","תרגול "+again.length+" המילים שלא ידעתי");b1.onclick=function(){deck=shuffle(again);i=0;known=0;again=[];flip=false;draw()};panel.appendChild(b1)}
+   var b2=el("button","btn alt","מההתחלה");b2.onclick=function(){deck=shuffle(words);i=0;known=0;again=[];flip=false;draw()};panel.appendChild(b2);
+  }else{
+   panel.appendChild(el("p","muted","כרטיס "+(i+1)+" מתוך "+deck.length));
+   var c=deck[i];
+   var card=el("button","card");card.type="button";
+   if(flip){card.appendChild(el("span","he",c.he));card.appendChild(el("small",null,"תרגום"))}
+   else{card.appendChild(el("span","en",c.en));card.appendChild(el("small",null,"לחצו כדי לראות תרגום"))}
+   card.onclick=function(){flip=!flip;if(flip)speak(c.en);draw()};
+   panel.appendChild(card);
+   if(flip){
+    var r=el("div","row2");
+    var no=el("button","btn alt","עוד לא");no.onclick=function(){again.push(deck[i]);flip=false;i++;draw()};
+    var yes=el("button","btn","ידעתי");yes.onclick=function(){known++;flip=false;i++;draw()};
+    r.appendChild(no);r.appendChild(yes);panel.appendChild(r);
+   }
+  }
+  p.appendChild(panel);
+ }
+ draw();
+}
+
+function renderQuiz(p,words){
+ function mk(){return shuffle(words).map(function(w){
+  var pool=shuffle(ALL.filter(function(x){return x.he!==w.he&&x.en!==w.en})).slice(0,3);
+  return {w:w,opts:shuffle([w].concat(pool))};
+ })}
+ var qs=mk(),i=0,pick=null,score=0;
+ function draw(){
+  p.innerHTML="";
+  var panel=el("div","panel");
+  if(i>=qs.length){
+   panel.appendChild(el("p","big","ציון: "+score+" / "+qs.length));
+   var b=el("button","btn","חידון חדש");b.onclick=function(){qs=mk();i=0;score=0;pick=null;draw()};panel.appendChild(b);
+  }else{
+   var q=qs[i];
+   panel.appendChild(el("p","muted","שאלה "+(i+1)+" מתוך "+qs.length));
+   var w=el("p","en big");w.dir="ltr";w.textContent=q.w.en;panel.appendChild(w);
+   var opts=el("div","opts");
+   q.opts.forEach(function(o){
+    var b=el("button","opt",o.he);b.type="button";
+    b.onclick=function(){
+     if(pick)return;pick=o.he;
+     if(o.he===q.w.he)score++;
+     Array.prototype.forEach.call(opts.children,function(x){
+      if(x.textContent===q.w.he)x.className="opt good";
+      else if(x.textContent===pick)x.className="opt bad";
+     });
+     var nb=el("button","btn",i+1===qs.length?"לסיום":"הבא");nb.onclick=function(){i++;pick=null;draw()};panel.appendChild(nb);
+    };
+    opts.appendChild(b);
+   });
+   panel.appendChild(opts);
+  }
+  p.appendChild(panel);
+ }
+ draw();
+}
+
+function renderTyping(p,words){
+ var list=shuffle(words),i=0,val="",res=null,score=0;
+ function draw(){
+  p.innerHTML="";
+  var panel=el("div","panel");
+  if(i>=list.length){
+   panel.appendChild(el("p","big","ציון: "+score+" / "+list.length));
+   var b=el("button","btn","שוב");b.onclick=function(){list=shuffle(words);i=0;score=0;res=null;val="";draw()};panel.appendChild(b);
+  }else{
+   var w=list[i];
+   panel.appendChild(el("p","muted","מילה "+(i+1)+" מתוך "+list.length+" · כתבו באנגלית"));
+   panel.appendChild(el("p","he big",w.he));
+   var inp=el("input","inp");inp.dir="ltr";inp.placeholder="type here";
+   inp.autocapitalize="off";inp.autocomplete="off";inp.autocorrect="off";
+   if(res!==null)inp.disabled=true;
+   inp.value=val;
+   inp.oninput=function(){val=inp.value};
+   inp.onkeydown=function(e){if(e.key==="Enter"&&res===null)check()};
+   panel.appendChild(inp);
+   function check(){
+    var ok=val.trim().toLowerCase()===w.en.toLowerCase();
+    res=ok;if(ok)score++;draw();
+    var r=el("p",ok?"ok":"no");r.dir="ltr";r.textContent=ok?"Correct!":"Answer: "+w.en;
+    panel.appendChild(r);
+    var nb=el("button","btn","הבא");nb.onclick=function(){i++;val="";res=null;draw()};panel.appendChild(nb);
+   }
+   if(res===null){var cb=el("button","btn","בדיקה");cb.onclick=check;panel.appendChild(cb)}
+  }
+  p.appendChild(panel);
+ }
+ draw();
+}
+
+function render(){
+ app.innerHTML="";
+ header();
+ weekPicker();
+ modePicker();
+ var cl=el("p","closing","התרגול נשאר בדפדפן שלכם, בלי שמירת תוצאות. חומר תרגול, לא שאלון בגרות רשמי.");
+ app.appendChild(cl);
+}
+render();
+})();
+</script>
+</body>
+</html>
