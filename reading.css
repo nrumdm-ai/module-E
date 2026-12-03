@@ -1,0 +1,20 @@
+/* Reading passages (reading.html / reading-week.html). Adds to style.css. */
+.rd-lvl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.rd-lvl button{flex:1;min-height:46px;border:1px solid #c9dbf0;background:#fff;border-radius:10px;font-size:1rem;font-family:inherit;cursor:pointer;color:#12304f}
+.rd-lvl button.on{background:#0b5cad;color:#fff;border-color:#0b5cad;font-weight:600}
+.rd-pass{direction:ltr;text-align:left;font-size:1.12rem;line-height:1.95;color:#1f1b18}
+.rd-pass p{margin:0 0 16px}
+.rd-w{appearance:none;background:none;border:0;padding:1px 2px;margin:0;font:inherit;color:inherit;cursor:pointer;border-radius:4px;border-bottom:2px dotted transparent;font-family:inherit;unicode-bidi:isolate}
+.rd-w:hover{background:#eef4fb}
+.rd-w.voc{border-bottom-color:#0b5cad;font-weight:600}
+.rd-w.he{background:#e2efe4;font-weight:600}
+.rd-w.he.voc{border-bottom-color:#0b5cad}
+.rd-big{min-height:46px;border-radius:10px;border:1px solid #c9dbf0;background:#eef4fb;padding:8px 14px;font-size:1rem;cursor:pointer;font-family:inherit;color:#12304f;font-weight:600}
+.rd-big.on{background:#0b5cad;color:#fff;border-color:#0b5cad}
+.rd-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.rd-tr{margin-top:14px;border-top:1px solid #eee;padding-top:12px;font-size:1.02rem;line-height:1.9}
+.rd-tr p{margin:0 0 12px}
+.rd-chips span{display:inline-block;border:1px solid #ddd;border-radius:999px;padding:4px 10px;margin:3px;font-size:.9rem;background:#fff}
+.rd-chips .ce{direction:ltr;unicode-bidi:isolate;font-weight:600}
+.rd-chips .ch{color:#6b5f57;font-size:.85rem}
+.rd-hint{color:#6b5f57;font-size:.92rem;margin:10px 0 0}
