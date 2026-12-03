@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module E - תוכנית 200 המילים</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="origdata.js"></script>
+<script>
+(function(){
+var app=document.getElementById("app");
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+function list(items,tag,cls){var l=el(tag,"list"+(cls?" "+cls:""));items.forEach(function(i){l.appendChild(el("li",null,i))});return l}
+function card(title){var c=el("section","card");if(title)c.appendChild(el("h2",null,title));app.appendChild(c);return c}
+var known={};try{known=JSON.parse(localStorage.getItem("orig200.known.v1")||"{}")}catch(e){}
+
+var head=card();
+head.appendChild(el("h1",null,"אוצר מילים לבגרות באנגלית — Module E"));
+head.appendChild(el("p","fact","תוכנית 200 המילים · 10 שבועות · 20 מילים בשבוע"));
+head.appendChild(el("p",null,"תוכנית מוכנה לעבודה עם תלמידים: בכל שבוע 20 מילים חדשות מתוך רשימת Band III Core 1 של משרד החינוך, משפטים שגדלים בהדרגה, פסקה, סיפור קצר ובוחן."));
+
+var wc=card("דפי השבועות");
+wc.appendChild(el("p",null,"בכל דף רואים רק את המילה באנגלית: נוגעים בה כדי לשמוע הגייה ולראות תרגום. מילה שאתם כבר יודעים - לוחצים \"יודע/ת\" ומאשרים, והיא יוצאת מרשימת הלימוד. הסימון נשמר במכשיר שלכם."));
+var box=el("div");
+ORIGWEEKS.forEach(function(w){
+ var n=w.words.filter(function(x){return !known[w.number+"|"+x.en]}).length;
+ var a=el("a","wk");a.href="origweek.html?w="+w.number;
+ var b=el("b",null,w.title||w.label);
+ var s=el("span",null,"20 מילים · נשארו ללמוד "+n+" מתוך "+w.words.length);
+ a.appendChild(b);a.appendChild(s);box.appendChild(a);
+});
+var pr=el("a","wk");pr.href="practice.html";
+var pb=el("b",null,"תרגול: כרטיסיות, חידון והקלדה");pr.appendChild(pb);
+pr.appendChild(el("span",null,"על כל 200 המילים או לפי שבוע"));
+box.appendChild(pr);
+wc.appendChild(box);
+
+var hw=card("איך עובד שבוע");
+hw.appendChild(list([
+ "מפגש 1 — 10 המילים הראשונות: מילה, תרגום, משפט דוגמה, חזרה בקול. אחר כך משפטים קצרים (3–5 מילים).",
+ "מפגש 2 — 10 המילים הנוספות באותה שיטה, ובסוף חוזרים על כל 20 המילים.",
+ "מפגש 3 — משפטים ארוכים (6–15 מילים) שמערבבים מילות השבוע עם מילים משבועות קודמים.",
+ "מפגש 4 — פסקה קצרה שבה מילות השבוע מופיעות בהקשר, עם שתי שאלות הבנה.",
+ "מפגש 5 — כתיבת הסיפור הקצר של השבוע ובוחן של 15 דקות."
+],"ol"));
+hw.appendChild(el("div","note")).textContent="נפגשים פעם בשבוע? עובד גם ככה: במפגש מציגים את המילים וקוראים את הפסקה והסיפורים, והמפגשים 1–4 הופכים לתרגול ביתי של 10–15 דקות ביום.";
+
+var src=card("מקור המילים");
+src.appendChild(el("div","note")).textContent="כל 200 המילים נלקחו מרשימת Band III Core 1 הרשמית וסודרו מהקלות אל המאתגרות. התרגומים לעברית, המשפטים והפסקאות נכתבו לצורכי תרגול ואינם מהרשימה הרשמית. מומלץ שהמורה יעבור עליהם לפני שימוש בכיתה.";
+
+var nv=card("ניווט");var nav=el("div","nav");
+var a1=el("a",null,"התוכנית הרשמית - 880 מילים, 13 שבועות");a1.href="index.html";nav.appendChild(a1);
+nv.appendChild(nav);
+var cl=el("p","closing","נבנה עבור קבוצת הלימוד של דניאל.");
+app.appendChild(cl);
+})();
+</script>
+</body>
+</html>
