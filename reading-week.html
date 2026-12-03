@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module E - קריאה מודרכת</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="reading.css">
+</head>
+<body>
+<main id="app"><p>טוען...</p></main>
+<script src="reading-data.js"></script>
+<script>
+(function(){
+var app=document.getElementById("app");
+app.innerHTML="";
+var q=new URLSearchParams(location.search);
+var n=parseInt(q.get("w"),10);
+var W=READING.weeks.filter(function(x){return x.number===n})[0];
+if(!W){app.innerHTML='<div class="card"><p>השבוע לא נמצא.</p><a href="reading.html">חזרה לרשימת השבועות</a></div>';return}
+var lvl=q.get("l");if(!W.levels[lvl])lvl="4";
+document.title="Module E - קריאה שבוע "+W.number;
+
+var voice=null;
+function pickVoice(){try{var vs=speechSynthesis.getVoices()||[];voice=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0]||null}catch(e){}}
+if("speechSynthesis" in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function spoken(t){return t.replace(/\bsth\b/g,"something").replace(/\bsb\b/g,"somebody").replace(/\//g," ").replace(/\s+/g," ").trim()}
+function speakOnce(text,done){
+ if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){var m=document.getElementById("nosound");if(m)m.hidden=false;if(done)done();return false}
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(spoken(text));u.lang="en-US";u.rate=0.85;if(voice)u.voice=voice;u.onend=done||null;u.onerror=done||null;speechSynthesis.speak(u);return true}catch(e){if(done)done();return false}
+}
+
+var reading=false,stopFlag=false,chunkId=0,translated={},showHe=false;
+var L=W.levels[lvl];
+
+function glossOf(t){
+ var k=t.toLowerCase().replace(/^'+|'+$/g,"");
+ if(L.voc[k])return L.voc[k][1];
+ if(L.gl[k])return L.gl[k];
+ if(READING.common[k])return READING.common[k];
+ if(READING.phraseGlosses[k])return READING.phraseGlosses[k];
+ if(k.slice(-2)==="'s"){var b=k.slice(0,-2);if(L.voc[b])return L.voc[b][1];if(L.gl[b])return L.gl[b];if(READING.common[b])return READING.common[b]+" (של)";}
+ return "אין תרגום למילה הזאת";
+}
+function tokenize(p){
+ var lower=p.toLowerCase(),tokens=[],i=0,ph=L.phrases;
+ while(i<p.length){
+  var m=null;
+  for(var x=0;x<ph.length;x++){var phr=ph[x];
+   if(lower.startsWith(phr,i)){
+    var bOk=i===0||!/[a-z']/.test(lower[i-1]);
+    var a=i+phr.length,aOk=a>=p.length||!/[a-z']/.test(lower[a]);
+    if(bOk&&aOk){m=p.slice(i,a);break}}}
+  if(m){tokens.push({k:"w",t:m});i+=m.length;continue}
+  var c=p[i];
+  if(/[A-Za-z']/.test(c)){var j=i;while(j<p.length&&/[A-Za-z']/.test(p[j]))j++;tokens.push({k:"w",t:p.slice(i,j)});i=j}
+  else{var j=i;while(j<p.length&&!/[A-Za-z']/.test(p[j])){if(ph.some(function(r){return lower.startsWith(r,j)}))break;j++}if(j===i)j++;tokens.push({k:"t",t:p.slice(i,j)});i=j}
+ }
+ return tokens;
+}
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+function card(title){var c=el("section","card");if(title)c.appendChild(el("h2",null,title));app.appendChild(c);return c}
+
+function stopReading(){stopFlag=true;chunkId++;try{speechSynthesis.cancel()}catch(e){}reading=false;render()}
+function toggleRead(){
+ if(reading){stopReading();return}
+ if(!("speechSynthesis" in window)){var m=document.getElementById("nosound");if(m)m.hidden=false;return}
+ reading=true;stopFlag=false;render();
+ var i=0;
+ function next(){
+  if(stopFlag)return;
+  if(i>=L.paras.length){reading=false;render();return}
+  var id=++chunkId;
+  var done=false;
+  function advance(){if(done)return;done=true;if(chunkId!==id)return;chunkId++;clearTimeout(timer);i++;next()}
+  var timer=setTimeout(function(){try{speechSynthesis.cancel()}catch(e){}advance()},4000+L.paras[i].length*90);
+  speakOnce(L.paras[i],advance);
+ }
+ next();
+}
+function tapWord(id,word){
+ if(reading)stopReading();
+ if(translated[id]){delete translated[id];render();return}
+ translated[id]=true;
+ speakOnce(word,null);
+ render();
+}
+function render(){
+ app.innerHTML="";
+ var head=card();
+ head.appendChild(el("h1",null,"קריאה מודרכת · "+W.label));
+ head.appendChild(el("p","fact",W.fact));
+ var sw=el("div","rd-lvl");
+ ["3","4","5"].forEach(function(k){
+  var b=el("button",k===lvl?"on":"",k+" יח״ל");b.type="button";
+  b.onclick=function(){stopReading();translated={};showHe=false;lvl=k;L=W.levels[k];var u=new URL(location);u.searchParams.set("l",k);history.replaceState(null,"",u);render()};
+  sw.appendChild(b);
+ });
+ head.appendChild(sw);
+ head.appendChild(el("p","fact",L.note));
+ head.appendChild(el("p",null,"קטע קריאה שמשלב את מילות השבוע. נוגעים במילה כדי לשמוע אותה באנגלית ולהחליף אותה לעברית, ועוד נגיעה מחזירה אותה לאנגלית. אפשר גם להאזין לכל הקטע."));
+ var ns=el("div","note warn","אין סאונד? פתחו את הקישור בדפדפן רגיל (Chrome או Safari) ולא בתוך וואטסאפ, ובדקו שהטלפון לא על שקט.");ns.id="nosound";ns.hidden=true;
+ head.appendChild(ns);
+
+ var pc=card(L.title);
+ pc.firstChild.dir="ltr";pc.firstChild.style.textAlign="left";
+ var ctr=el("div","rd-controls");
+ var rb=el("button","rd-big"+(reading?" on":""),reading?"עצירת ההקראה":"האזנה לכל הקטע");rb.type="button";rb.onclick=toggleRead;
+ var tb=el("button","rd-big",showHe?"הסתרת התרגום המלא":"תרגום מלא לעברית");tb.type="button";tb.onclick=function(){showHe=!showHe;render()};
+ ctr.appendChild(rb);ctr.appendChild(tb);
+ if(Object.keys(translated).length){
+  var cb=el("button","rd-big","ניקוי התרגומים");cb.type="button";cb.onclick=function(){translated={};render()};ctr.appendChild(cb);
+ }
+ pc.appendChild(ctr);
+ var pass=el("div","rd-pass");
+ L.paras.forEach(function(p,pi){
+  var pe=document.createElement("p");
+  tokenize(p).forEach(function(tok,ti){
+   if(tok.k==="w"){
+    var id=pi+":"+ti,isT=!!translated[id];
+    var b=el("button","rd-w"+(L.voc[tok.t.toLowerCase()]?" voc":"")+(isT?" he":""),isT?glossOf(tok.t):tok.t);
+    b.type="button";b.onclick=function(){tapWord(id,tok.t)};pe.appendChild(b);
+   }else pe.appendChild(document.createTextNode(tok.t));
+  });
+  pass.appendChild(pe);
+ });
+ pc.appendChild(pass);
+ pc.appendChild(el("p","rd-hint","נוגעים במילה כדי לשמוע אותה ולהחליף אותה לעברית. עוד נגיעה מחזירה לאנגלית. המילים המסומנות בקו מקווקו כחול הן מילות השבוע."));
+ if(showHe){
+  var tr=el("div","rd-tr");
+  L.he.forEach(function(p){tr.appendChild(el("p",null,p))});
+  pc.appendChild(tr);
+ }
+
+ var seen={},order=[];
+ L.paras.forEach(function(p){tokenize(p).forEach(function(tok){
+  if(tok.k!=="w")return;var k=tok.t.toLowerCase();
+  if(L.voc[k]&&!seen[L.voc[k][0]]){seen[L.voc[k][0]]=L.voc[k][1];order.push(L.voc[k][0])}
+ })});
+ var ch=card("מילות השבוע שמופיעות בקטע ("+order.length+")");
+ var chips=el("div","rd-chips");
+ order.forEach(function(w){
+  var s=document.createElement("span");
+  var e=el("span","ce",w);var h=el("span","ch",seen[w]);
+  s.appendChild(e);s.appendChild(document.createTextNode(" "));s.appendChild(h);
+  chips.appendChild(s);
+ });
+ ch.appendChild(chips);
+
+ var nc=card();
+ nc.appendChild(el("div","note","המילים מתוך הרשימות הרשמיות של משרד החינוך ל-Module E. הקטע, התרגומים וההסברים נכתבו לצורכי תרגול ואינם חומר רשמי."));
+ app.appendChild(nc);
+ var back=el("p","closing");
+ var a=el("a",null,"חזרה לכל שבועות הקריאה");a.href="reading.html";back.appendChild(a);
+ app.appendChild(back);
+}
+render();
+})();
+</script>
+</body>
+</html>
