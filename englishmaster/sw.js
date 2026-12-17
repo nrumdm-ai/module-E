@@ -1,4 +1,4 @@
-const cacheName='englishmaster-v2';
+const cacheName='englishmaster-v3';
 const paths=['./','./index.html','./app.css','./app.js','./runtime-config.json','./manifest.webmanifest','./englishmaster-192.png','./englishmaster-512.png','./vocabulary.json','./reading.json'];
 const root=new URL(self.registration.scope);
 const urls=new Set(paths.map(p=>new URL(p,root).href));

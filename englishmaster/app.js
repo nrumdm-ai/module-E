@@ -24,7 +24,21 @@ const runtime = (()=>{
 })();
 function currentPage(){let h=location.hash.slice(1);return pages.includes(h)?h:'home';}
 function selector(title,options,value,choose,wide=false){const label=el('label',title,wide?'wide':undefined),sel=el('select');for(const [v,txt] of options){const o=el('option',txt);o.value=v;sel.add(o);}sel.value=value;sel.addEventListener('change',()=>choose(sel.value));return append(label,sel);}
-function home(){const inner=el('div','', 'grid');for(const [style,title,desc,go,items] of [['blue','לומדים מילים','13 שבועות של אוצר מילים, כרטיסיות ותרגול.', ['תרגול מילים','#words'],['classGame','activities','weeks']],['green','קוראים באנגלית','קריאה מודרכת ל-3, 4 ו-5 יחידות, עם תרגום בלחיצה.', ['תרגול קריאה','#reading'],['reading']]]){const card=el('section','','card '+style),nav=el('nav');nav.setAttribute('aria-label',title);for(const i of items)nav.append(link(links[i]));inner.append(append(card,el('h2',title),el('p',desc),link(go,'cta'),nav));}main.append(hero('אנגלית לתיכון · Module E','מה תרצו לתרגל היום?','מילים, קריאה ותרגול לכיתה, במקום אחד.'),inner,append(el('section','','panel'),el('h2','מטלות השבוע'),el('p',links.weekly[2]),link(links.weekly,'cta')));}
+function cardIcon(kind){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),stroke=document.createElementNS(ns,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('fill','none');stroke.setAttribute('stroke','currentColor');stroke.setAttribute('stroke-width','1.8');stroke.setAttribute('stroke-linecap','round');stroke.setAttribute('stroke-linejoin','round');stroke.setAttribute('d',kind==='book'?'M12 5.5c-2.3-2-5.2-2.3-8.5-1v13c3.3-1.3 6.2-1 8.5 1 2.3-2 5.2-2.3 8.5-1v-13c-3.3-1.3-6.2-1-8.5 1v13':'M6 3.5h11.3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Zm0 13.8h12.3');s.append(stroke);return s;}
+function home(){
+  const inner=el('div','','grid home-cards');
+  const cards=[
+    ['blue','Learn New Words','אוצר מילים ל-13 שבועות, עם כרטיסיות, חידון והקלדה.',['Start Learning','#words'],['classGame','activities','weeks'],'notebook'],
+    ['green','Reading Practice','קריאה ל-3, 4 ו-5 יחידות עם פירוש בלחיצה ותרגום לפסקאות.',['Start Reading','#reading'],['reading'],'book']
+  ];
+  for(const [style,title,desc,go,keys,icon] of cards){
+    const card=el('section','','card '+style),heading=append(english(el('h2',undefined,'card-heading')),cardIcon(icon),el('span',title)),nav=el('nav',undefined,'quicklinks');
+    nav.setAttribute('aria-label',style==='blue'?'קיצורים ללימוד מילים':'קיצורים לקריאה');
+    for(const key of keys)nav.append(link(key==='reading'?['קריאה מודרכת לפי רמה',links.reading[1]]:links[key]));
+    card.append(heading,el('p',desc,'card-lead'),english(link(go,'cta')),append(el('div',undefined,'quicklinks-group'),el('p','קישורים מהירים','quicklinks-label'),nav));inner.append(card);
+  }
+  main.append(hero('אנגלית לתיכון · Module E','מה תרצו לתרגל היום?','מילים, קריאה ותרגול לכיתה, במקום אחד.'),inner,append(el('section','','panel'),el('h2','מטלות השבוע'),el('p',links.weekly[2]),link(links.weekly,'cta')));
+}
 function english(n){n.dir='ltr';n.lang='en';return n;}
 function canonical(s){return s.toLocaleLowerCase('en').trim().replaceAll('’',"'");}
 function speak(s,status){if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){status.textContent='ההגייה אינה זמינה בדפדפן הזה.';return;}try{const u=new SpeechSynthesisUtterance(s);u.lang='en-US';u.rate=.88;const voices=speechSynthesis.getVoices(),voice=voices.find(v=>v.lang==='en-US')||voices.find(v=>v.lang.startsWith('en'));if(voice)u.voice=voice;u.onerror=()=>{status.textContent='לא ניתן להשמיע הגייה במכשיר הזה כרגע.';};u.onstart=()=>{status.textContent='משמיע הגייה באנגלית.';};u.onend=()=>{status.textContent='';};status.textContent='טוען הגייה…';speechSynthesis.cancel();speechSynthesis.speak(u);}catch{status.textContent='ההגייה אינה זמינה בדפדפן הזה.';}}
