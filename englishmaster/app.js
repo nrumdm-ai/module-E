@@ -35,6 +35,7 @@ function home(){
     const card=el('section','','card '+style),heading=append(english(el('h2',undefined,'card-heading')),cardIcon(icon),el('span',title)),nav=el('nav',undefined,'quicklinks');
     nav.setAttribute('aria-label',style==='blue'?'קיצורים ללימוד מילים':'קיצורים לקריאה');
     for(const key of keys)nav.append(link(key==='reading'?['קריאה מודרכת לפי רמה',links.reading[1]]:links[key]));
+    if(style==='green')nav.append(link(['TED יומי · לתלמידים מורשים','https://english-master-2c61b82f.base44.app/Reading']));
     card.append(heading,el('p',desc,'card-lead'),english(link(go,'cta')),append(el('div',undefined,'quicklinks-group'),el('p','קישורים מהירים','quicklinks-label'),nav));inner.append(card);
   }
   main.append(hero('אנגלית לתיכון · Module E','מה תרצו לתרגל היום?','מילים, קריאה ותרגול לכיתה, במקום אחד.'),inner,append(el('section','','panel'),el('h2','מטלות השבוע'),el('p',links.weekly[2]),link(links.weekly,'cta')));
