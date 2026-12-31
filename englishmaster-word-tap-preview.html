@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnglishMaster · תצוגה מקדימה: מילה לחיצה</title>
+<style>
+  :root{
+    --ink:#0f172a; --gray:#64748b; --bg:#f1f5f9; --card:#ffffff;
+    --brand:#4f46e5; --teal:#0f766e; --hl:#fef3c7; --line:#e2e8f0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+  header{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+  .label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--brand);text-transform:uppercase}
+  h1{font-size:20px;line-height:1.3;margin:6px 0 4px}
+  .sub{font-size:13.5px;color:var(--gray);margin:0}
+  .hint{background:#eef2ff;border:1px solid #e0e7ff;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:#3730a3;margin:0 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:15px;margin:0 0 10px;color:var(--teal)}
+  .text{direction:ltr;text-align:left;font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:2}
+  .text p{margin:0 0 12px}
+  .w{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px;border-bottom:2px dotted #cbd5e1;padding:1px 2px;transition:background .12s}
+  .w:active{background:#e2e8f0}
+  .w.on{background:var(--hl);border-bottom-color:#d97706;vertical-align:middle}
+  .he{display:none;vertical-align:middle;direction:rtl;unicode-bidi:isolate;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      font-size:15.5px;font-weight:700;color:var(--teal);line-height:1.2;background:rgba(254,243,199,.95);border-radius:6px;padding:1px 4px}
+  .tr{display:block;direction:ltr;unicode-bidi:isolate;font-size:11.5px;font-weight:600;color:#92400e;letter-spacing:.02em;line-height:1.2}
+  .spk{font-size:11px;color:#b45309;margin-inline-end:4px;display:inline-block}
+  .w.on .en{display:none}
+  .w.on .he{display:inline-block}
+  .vocab{display:flex;flex-wrap:wrap;gap:8px}
+  .vchip{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:#f8fafc;font-size:14px}
+  .vchip .en{font-weight:600;direction:ltr;unicode-bidi:isolate}
+  .vchip.on{background:var(--hl);border-color:#fcd34d}
+  select{width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#f8fafc;font-size:14px;color:var(--ink)}
+  .status{font-size:13.5px;font-weight:600;margin:4px 0 6px}
+  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#f8fafc;color:var(--ink);font-size:14.5px;font-weight:600;padding:10px 12px}
+  button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  footer{font-size:12.5px;line-height:1.6;color:#94a3b8;padding:0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="label">English with mdm · תצוגה מקדימה</div>
+    <h1>The Shaking Hands</h1>
+    <p class="sub">TED יומי · תרגול Unseen · 2026-12-31 · 3 יחידות</p>
+  </header>
+
+  <div class="hint">
+    הקישו על כל מילה בקטע: היא מתחלפת לעברית במקום, ולידה ההגייה בעברית עם ניקוד והברות. הקשה שנייה מחזירה לאנגלית. הקול קורא את המילה בהגייה אמריקאית.
+  </div>
+
+  <div class="card">
+    <h2>הקטע</h2>
+    <div class="text" id="text" dir="ltr"></div>
+  </div>
+
+  <div class="card">
+    <h2>מילים מהמאגר (דוגמה)</h2>
+    <div class="vocab" id="vocab"></div>
+  </div>
+
+  <div class="card">
+    <h2>קול ההקראה</h2>
+    <p class="status" id="status">בודק אילו קולות זמינים במכשיר…</p>
+    <select id="voices" aria-label="בחירת קול"></select>
+    <div class="row">
+      <button class="primary" id="try">השמע מילה לדוגמה</button>
+      <button id="reset">אפס את הטקסט</button>
+    </div>
+  </div>
+
+  <footer>
+    תצוגה מקדימה של הפורמט שאושר (2026-12-31): כל מילה לחיצה, תרגום במקום, תעתיק עם ניקוד והברות, והקראה בקול אמריקאי.
+    ההגייה בעברית היא שלנו ולא רשמית. הטקסט כאן הוא הטקסט המקורי של השיעור היומי, לא תמלול של הרצאה.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var DATA = {"title": "The Shaking Hands", "paras": ["Before his first presentation, Amir's hands were shaking. He told his teacher that he was too nervous to speak. She did not tell him to calm down. She said that a fast heart and shaking hands are energy, and that his body was getting ready to do something difficult.", "Amir tried a small change. Instead of fighting the feeling, he said to himself: my body is helping me. He walked to the front, spoke for four minutes and answered two questions.", "After the lesson he noticed something. His hands had stopped shaking while he was speaking, not before. The feeling had not disappeared; it had become useful.", "His friend Dana tried the same thing before her test. She still felt stress, and she still studied. She says the change was not that the stress went away. The change was what she did with it."], "words": {"a": ["מילת יידוע לא מוגדרת", "אֶה"], "after": ["אחרי", "אַפְ·טֶר"], "amir": ["אמיר", "אַ·מִיר"], "and": ["ו־", "אֶנְד"], "answered": ["ענה", "אָנְ·סֶרְד"], "are": ["הם / הן", "אַר"], "away": ["הרחק", "אֶ·וֵיי"], "become": ["להפוך", "בִּי·קַם"], "before": ["לפני", "בִּי·פוֹר"], "body": ["גוף", "בָּ·דִי"], "calm": ["רגוע", "קָם"], "change": ["שינוי", "צֵ׳ינְג׳"], "dana": ["דנה", "דָּ·נָה"], "did": ["מילת עזר בעבר", "דִיד"], "difficult": ["קשה", "דִיף·פִי·קַלְט"], "disappeared": ["נעלם", "דִיסַ·פִּירְד"], "do": ["לעשות", "דוּ"], "down": ["למטה", "דָאוּן"], "energy": ["אנרגיה", "אֶ·נֶרְגִ׳י"], "fast": ["מהיר", "פָאסְט"], "feeling": ["תחושה", "פִילִינְג"], "felt": ["הרגיש", "פֶלְט"], "fighting": ["להילחם", "פַיְ·טִינְג"], "first": ["ראשון", "פֶרְסְט"], "for": ["בשביל", "פוֹר"], "four": ["ארבעה", "פוֹר"], "friend": ["חבר", "פְרֶנְד"], "front": ["חזית", "פְרָנְט"], "getting": ["נהיה", "גֶ·טִינְג"], "had": ["היה ל־", "הֶד"], "hands": ["ידיים", "הֶנְדְז"], "he": ["הוא", "הִי"], "heart": ["לב", "הַרְט"], "helping": ["עוזר", "הֶלְ·פִּינְג"], "her": ["שלה", "הֶר"], "him": ["אותו", "הִים"], "himself": ["בעצמו", "הִים·סֶלְף"], "his": ["שלו", "הִיז"], "instead": ["במקום זאת", "אִינְ·סְטֶד"], "is": ["הוא / היא", "אִיז"], "it": ["זה", "אִיט"], "lesson": ["שיעור / לקח", "לֶ·סֶן"], "me": ["אותי", "מִי"], "minutes": ["דקות", "מִי·נִיטְס"], "my": ["שלי", "מַי"], "nervous": ["עצבני", "נֶרְ·וֶס"], "not": ["לא", "נוֹט"], "noticed": ["שם לב", "נוֹ·טִיסְט"], "of": ["של", "אוֹב"], "presentation": ["מצגת", "פְּרֶ·זֶנְ·טֵייְ·שֶן"], "questions": ["שאלות", "קְוֶסְ·צֶ׳נְז"], "ready": ["מוכן", "רֶ·דִי"], "s": ["צורת שייכות", "ס"], "said": ["אמר", "סֶד"], "same": ["אותו", "סֵיים"], "says": ["אומר", "סֶז"], "shaking": ["רועדות", "שֵׁי·קִינְג"], "she": ["היא", "שִׁי"], "small": ["קטן", "סְמוֹל"], "something": ["משהו", "סַם·תִ׳ינְג"], "speak": ["לדבר", "סְפִּיק"], "speaking": ["מדבר", "סְפִּי·קִינְג"], "spoke": ["דיבר", "סְפּוֹק"], "still": ["עדיין", "סְטִיל"], "stopped": ["עצר", "סְטָאפְּט"], "stress": ["לחץ", "סְטְרֶס"], "studied": ["למד", "סְטָ·דִיד"], "teacher": ["מורה", "טִי·צֶ׳ר"], "tell": ["לספר", "טֶל"], "test": ["לבחון", "טֶסְט"], "that": ["ש־", "דֶ׳ט"], "the": ["ה־", "דֶ׳ה"], "thing": ["דבר", "תִ׳ינְג"], "to": ["ל־", "טוּ"], "told": ["סיפר", "טוֹלְד"], "too": ["גם", "טוּ"], "tried": ["ניסה", "טְרַיְד"], "two": ["שניים", "טוּ"], "useful": ["מועיל", "יוּסְ·פוּל"], "walked": ["הלך", "וָוקְט"], "was": ["היה", "ווֹז"], "went": ["הלך", "וֶנְט"], "were": ["היו", "וֶר"], "what": ["מה", "ווֹט"], "while": ["בזמן ש־", "וַיְל"], "with": ["עם", "וִית׳"], "addition": ["תוספת", "אָ·דִי·שֶן"], "approach": ["גישה / לגשת", "אַ·פְּרוֹצ׳"], "average": ["ממוצע / רגיל", "אֶ·וֶרִיג׳"], "analysis": ["ניתוח", "אָ·נַ·לִי·סִיס"], "appear": ["להופיע / להיראות", "אַ·פִּיר"], "challenge": ["לאתגר / לערער על", "צֶ׳·לֶנְג׳"]}, "vocab": [{"en": "addition", "he": "תוספת", "tr": "אָ·דִי·שֶן"}, {"en": "approach", "he": "גישה / לגשת", "tr": "אַ·פְּרוֹצ׳"}, {"en": "average", "he": "ממוצע / רגיל", "tr": "אֶ·וֶרִיג׳"}, {"en": "analysis", "he": "ניתוח", "tr": "אָ·נַ·לִי·סִיס"}, {"en": "appear", "he": "להופיע / להיראות", "tr": "אַ·פִּיר"}, {"en": "challenge", "he": "לאתגר / לערער על", "tr": "צֶ׳·לֶנְג׳"}]};
+  var WORDS = DATA.words;
+
+  function makeWord(bare, tail){
+    var d = WORDS[bare];
+    if (!d) return document.createTextNode(bare + (tail || ''));
+    var w = document.createElement('span');
+    w.className = 'w';
+    w.setAttribute('role','button');
+    w.setAttribute('tabindex','0');
+    w.dataset.en = bare;
+    w.innerHTML = '<span class="en"></span><span class="he" dir="rtl"></span>';
+    w.querySelector('.en').textContent = bare;
+    w.querySelector('.he').innerHTML =
+      '<span class="spk" dir="ltr">🔊</span>' + d[0] + '<span class="tr" dir="ltr">' + d[1] + '</span>';
+    w.addEventListener('click', function(){ tap(w); });
+    w.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(w); }
+    });
+    var frag = document.createDocumentFragment();
+    frag.appendChild(w);
+    if (tail) frag.appendChild(document.createTextNode(tail));
+    return frag;
+  }
+
+  var textEl = document.getElementById('text');
+  DATA.paras.forEach(function(s){
+    var p = document.createElement('p');
+    s.split(/\s+/).forEach(function(tok, i){
+      if (i) p.appendChild(document.createTextNode(' '));
+      var bare = tok.toLowerCase().replace(/[^a-z']/g, '');
+      var tail = tok.slice(bare.length);
+      p.appendChild(makeWord(bare, tail));
+    });
+    textEl.appendChild(p);
+  });
+
+  var vocEl = document.getElementById('vocab');
+  DATA.vocab.forEach(function(v){
+    var w = document.createElement('span');
+    w.className = 'vchip w';
+    w.setAttribute('role','button');
+    w.setAttribute('tabindex','0');
+    w.dataset.en = v.en;
+    w.innerHTML = '<span class="en"></span><span class="he" dir="rtl"></span>';
+    w.querySelector('.en').textContent = v.en;
+    w.querySelector('.he').innerHTML =
+      '<span class="spk" dir="ltr">🔊</span>' + v.he + '<span class="tr" dir="ltr">' + v.tr + '</span>';
+    w.addEventListener('click', function(){ tap(w); });
+    vocEl.appendChild(w);
+  });
+
+  // ---- speech ----
+  var synth = window.speechSynthesis || null;
+  var voiceSel = document.getElementById('voices');
+  var statusEl = document.getElementById('status');
+  var chosen = null, voices = [], voiceCount = -1;
+
+  function isMale(v){
+    var id = (v.name + ' ' + v.voiceURI).toLowerCase();
+    if (/female|woman|\bf\d/.test(id)) return false;
+    return /(^|[^a-z])male([^a-z]|$)|#male|_male|\bmale/.test(id) ||
+           /david|mark|george|daniel|alex|fred|guy|ryan|aaron|arthur|eric|tom\b/.test(id);
+  }
+  function rank(v){
+    var id = (v.name + ' ' + v.voiceURI).toLowerCase();
+    var s = 0;
+    if (/^en[-_]us/i.test(v.lang)) s += 50;
+    if (isMale(v)) s += 100;
+    if (/natural|premium|enhanced|neural/i.test(id)) s += 20;
+    return s;
+  }
+  function refresh(){
+    voices = synth.getVoices().filter(function(v){ return /^en([-_]|$)/i.test(v.lang); });
+    voices.sort(function(a,b){ return rank(b) - rank(a); });
+    voiceSel.innerHTML = '';
+    if (!voices.length){
+      statusEl.textContent = 'לא נמצא קול אנגלי במכשיר. אפשר להשתמש בקול ברירת המחדל של הדפדפן.';
+      return;
+    }
+    voices.forEach(function(v){
+      var o = document.createElement('option');
+      o.value = v.voiceURI;
+      o.textContent = v.name + ' · ' + v.lang + (isMale(v) ? ' · male' : '');
+      voiceSel.appendChild(o);
+    });
+    var saved = null;
+    try { saved = localStorage.getItem('emVoice'); } catch(e){}
+    var pick = voices.filter(function(v){ return v.voiceURI === saved; })[0] || voices[0];
+    chosen = pick;
+    voiceSel.value = pick.voiceURI;
+    var usMale = voices.some(function(v){ return /^en[-_]us/i.test(v.lang) && isMale(v); });
+    statusEl.textContent = usMale
+      ? 'נמצא קול גברי אמריקאי: ' + pick.name
+      : 'לא נמצא קול גברי אמריקאי במכשיר. הקריאה תהיה בקול הזמין, בגובה מונמך.';
+    voiceCount = voices.length;
+  }
+  if (synth){
+    refresh();
+    synth.onvoiceschanged = refresh;
+  } else {
+    statusEl.textContent = 'הדפדפן הזה לא תומך בהקראה.';
+  }
+  voiceSel.addEventListener('change', function(){
+    chosen = voices.filter(function(v){ return v.voiceURI === voiceSel.value; })[0] || null;
+    try { localStorage.setItem('emVoice', voiceSel.value); } catch(e){}
+  });
+
+  function speak(word){
+    if (!synth || !chosen) return false;
+    try {
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(word);
+      u.voice = chosen;
+      u.lang = chosen.lang || 'en-US';
+      u.rate = 0.92;
+      u.pitch = isMale(chosen) ? 1.0 : 0.75;
+      synth.speak(u);
+      return true;
+    } catch(e){ return false; }
+  }
+  function tap(w){
+    if (synth && voices.length !== synth.getVoices().filter(function(v){ return /^en([-_]|$)/i.test(v.lang); }).length) refresh();
+    if (w.classList.contains('on')){ w.classList.remove('on'); return; }
+    w.classList.add('on');
+    speak(w.dataset.en);
+  }
+  document.getElementById('try').addEventListener('click', function(){ speak('difficult'); });
+  document.getElementById('reset').addEventListener('click', function(){
+    document.querySelectorAll('.on').forEach(function(w){ w.classList.remove('on'); });
+  });
+})();
+</script>
+</body>
+</html>
