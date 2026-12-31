@@ -36,7 +36,7 @@
   .w:active{background:#efe9dc}
   .w.on{background:var(--hl);border-bottom-color:var(--gold);vertical-align:middle}
   .he{
-    display:none;vertical-align:middle;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    display:none;vertical-align:middle;direction:rtl;unicode-bidi:isolate;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
     font-size:16px;font-weight:700;color:var(--teal);line-height:1.15;
     background:rgba(255,243,196,.85);border-radius:6px;padding:1px 4px
   }
@@ -60,7 +60,7 @@
   }
   button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
   footer{margin-top:22px;font-size:12.5px;line-height:1.6;color:#8b8488}
-  .spk{font-size:12px;color:var(--gold);margin-inline-start:6px}
+  .spk{font-size:11px;color:var(--gold);margin-inline-end:4px;display:inline-block}
 </style>
 </head>
 <body>
@@ -103,9 +103,9 @@
     "mind":      ["מוֹחַ / תּוֹדַעַת", "מַיְנְד"],
     "is":        ["הוּא / הִיא", "אִיז"],
     "not":       ["לֹא", "נוֹט"],
-    "a":         ["(כַּמָּה) אֶחָד", "אֶה"],
-    "camera":    ["מַצְלֵמָה", "קֶה·מֶ·רָה"],
-    "some":      ["כַּמָּה / חֵלֶק", "סַם"],
+    "a":         ["ה׳ הַיְּדִיעָה", "אֶה"],
+    "camera":    ["מַצְלֵמָה", "קֶמְ·רָה"],
+    "some":      ["כַּמָּה / קְצָת", "סַם"],
     "people":    ["אֲנָשִׁים", "פִּי·פֶּל"],
     "see":       ["לִרְאוֹת", "סִי"],
     "vivid":     ["חַי / עַז", "וִי·וִיד"],
@@ -150,7 +150,7 @@
       w.innerHTML = '<span class="en"></span><span class="he"></span>';
       w.querySelector('.en').textContent = bare;
       w.querySelector('.he').innerHTML =
-        data[0] + '<span class="spk">🔊</span><span class="tr">' + data[1] + '</span>';
+        '<span class="spk" dir="ltr">🔊</span>' + data[0] + '<span class="tr" dir="ltr">' + data[1] + '</span>';
       w.addEventListener('click', function(){ tap(w); });
       w.addEventListener('keydown', function(e){
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(w); }
