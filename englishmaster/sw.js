@@ -1,5 +1,5 @@
-const cacheName='englishmaster-v3';
-const paths=['./','./index.html','./app.css','./app.js','./runtime-config.json','./manifest.webmanifest','./englishmaster-192.png','./englishmaster-512.png','./vocabulary.json','./reading.json'];
+const cacheName='englishmaster-v4';
+const paths=['./','./index.html','./app2.css','./app2.js','./tap.js','./runtime-config.json','./manifest.webmanifest','./englishmaster-192.png','./englishmaster-512.png','./vocabulary.json','./reading.json'];
 const root=new URL(self.registration.scope);
 const urls=new Set(paths.map(p=>new URL(p,root).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll([...urls])).then(()=>self.skipWaiting())));
