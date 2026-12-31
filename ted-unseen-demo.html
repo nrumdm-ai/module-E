@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TED Daily · דמו: מילה לחיצה</title>
+<style>
+  :root{
+    --ink:#251f21; --gray:#6b6467; --cream:#faf8f4; --card:#ffffff;
+    --teal:#21584c; --gold:#b98a2e; --hl:#fff3c4;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--cream); color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:18px 16px 40px}
+  header{border-bottom:1px solid #e6e0d6;padding-bottom:14px;margin-bottom:18px}
+  .label{font-size:12px;letter-spacing:.12em;font-weight:700;color:var(--teal);text-transform:uppercase}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:24px;line-height:1.25;margin:8px 0 6px}
+  .sub{font-size:14.5px;line-height:1.5;color:var(--gray);margin:0}
+  .hint{
+    background:#f2efe7;border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.5;
+    margin:16px 0 18px;color:#3d3a35
+  }
+  .hint b{color:var(--teal)}
+  .text{
+    direction:ltr;text-align:left;background:var(--card);border:1px solid #eae4d9;border-radius:16px;
+    padding:18px 16px;font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:2.05;
+  }
+  .w{
+    cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px;
+    border-bottom:2px dotted #c8bda8;padding:1px 2px;transition:background .12s;
+  }
+  .w:active{background:#efe9dc}
+  .w.on{background:var(--hl);border-bottom-color:var(--gold)}
+  .he{display:none;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16.5px;font-weight:700;color:var(--teal);line-height:1.35}
+  .tr{display:block;font-size:12.5px;font-weight:600;color:#8a7a52;letter-spacing:.02em;margin-top:1px}
+  .w.on .en{display:none}
+  .w.on .he{display:inline-block}
+  .voice{
+    margin-top:18px;background:var(--card);border:1px solid #eae4d9;border-radius:16px;padding:14px 16px;
+  }
+  .voice h2{font-size:15px;margin:0 0 8px;color:var(--teal)}
+  .voice p{font-size:13.5px;line-height:1.55;color:var(--gray);margin:6px 0}
+  .voice .status{font-size:13.5px;color:var(--ink);font-weight:600}
+  select{
+    width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #ddd5c6;
+    background:#fbf9f5;font-size:14px;color:var(--ink)
+  }
+  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  button{
+    flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid #d8cfbe;background:#fbf9f5;
+    color:var(--ink);font-size:14.5px;font-weight:600;padding:10px 12px
+  }
+  button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+  footer{margin-top:22px;font-size:12.5px;line-height:1.6;color:#8b8488}
+  .spk{font-size:12px;color:var(--gold);margin-inline-start:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="label">TED Daily · English practice</div>
+    <h1>דמו: כל מילה לחיצה</h1>
+    <p class="sub">לחיצה על מילה בטקסט: היא מתחלפת לעברית במקום, ולידה איך אומרים אותה בעברית עם ניקוד והברה מסומנת. לחיצה שנייה מחזירה לאנגלית. הקול קורא את המילה בהגייה אמריקאית.</p>
+  </header>
+
+  <div class="hint">
+    <b>נסו:</b> הקישו על המילה <span dir="ltr">vivid</span> או <span dir="ltr">picture</span>. שימו לב שהמילה עצמה מתחלפת לעברית, ומופיע לידה הסימון phonetic.
+  </div>
+
+  <div class="text" id="text" dir="ltr"></div>
+
+  <div class="voice">
+    <h2>קול ההקראה</h2>
+    <p class="status" id="status">בודק אילו קולות זמינים במכשיר…</p>
+    <p>אם יש כמה קולות אנגליים במכשיר, אפשר לבחור כאן. הבחירה נשמרת.</p>
+    <select id="voices" aria-label="בחירת קול"></select>
+    <div class="row">
+      <button class="primary" id="try">השמע מילה לדוגמה</button>
+      <button id="reset">אפס את הטקסט</button>
+    </div>
+  </div>
+
+  <footer>
+    דמו קצר לבדיקת ההפעלה. הטקסט כאן נכתב במיוחד לדמו, ואינו תמלול של הרצאה.
+    ההגייה בעברית היא שלנו ולא רשמית.
+  </footer>
+</div>
+
+<script>
+(function(){
+  // ---- demo text: every word is tappable -------------------------------
+  // [english, hebrew, transliteration with nikud and a middle dot between syllables]
+  var WORDS = {
+    "your":      ["שֶׁלְּךָ", "יוֹר"],
+    "mind":      ["מוֹחַ / תּוֹדַעַת", "מַיְנְד"],
+    "is":        ["הוּא / הִיא", "אִיז"],
+    "not":       ["לֹא", "נוֹט"],
+    "a":         ["(כַּמָּה) אֶחָד", "אֶה"],
+    "camera":    ["מַצְלֵמָה", "קֶה·מֶ·רָה"],
+    "some":      ["כַּמָּה / חֵלֶק", "סַם"],
+    "people":    ["אֲנָשִׁים", "פִּי·פֶּל"],
+    "see":       ["לִרְאוֹת", "סִי"],
+    "vivid":     ["חַי / עַז", "וִי·וִיד"],
+    "picture":   ["תְּמוּנָה", "פִּיק·צֶ׳ר"],
+    "when":      ["כְּשֶׁ־ / כַּאֲשֶׁר", "וֶן"],
+    "they":      ["הֵם / הֵן", "דֶ׳יי"],
+    "read":      ["לִקְרֹא", "רִיד"],
+    "others":    ["אֲחֵרִים", "אַ·דֶ׳רְז"],
+    "nothing":   ["כְּלוּם", "נַ·תִ׳ינְג"],
+    "at":        ["בְּ־", "אֶט"],
+    "all":       ["הַכֹּל", "אוֹל"],
+    "that":      ["שֶׁ־ / הַהוּא", "דֶ׳ט"],
+    "difference":["הֶבְדֵּל", "דִּיפְ·רֶנְס"],
+    "problem":   ["בְּעָיָה", "פְּרוֹבְּ·לֶם"]
+  };
+  var SENTENCES = [
+    "Your mind is not a camera.",
+    "Some people see a vivid picture when they read; others see nothing at all.",
+    "That difference is not a problem."
+  ];
+
+  var textEl = document.getElementById('text');
+  SENTENCES.forEach(function(s){
+    var p = document.createElement('p');
+    p.style.margin = '0 0 14px';
+    s.split(/\s+/).forEach(function(tok, i){
+      if (i) p.appendChild(document.createTextNode(' '));
+      var bare = tok.toLowerCase().replace(/[^a-z']/g, '');
+      var tail = tok.slice(bare.length);           // keep . ; ,
+      var data = WORDS[bare];
+      if (!data){
+        p.appendChild(document.createTextNode(tok));
+        return;
+      }
+      var w = document.createElement('span');
+      w.className = 'w';
+      w.setAttribute('role', 'button');
+      w.setAttribute('tabindex', '0');
+      w.dataset.en = bare;
+      w.dataset.he = data[0];
+      w.dataset.tr = data[1];
+      w.innerHTML = '<span class="en"></span><span class="he"></span>';
+      w.querySelector('.en').textContent = bare;
+      w.querySelector('.he').innerHTML =
+        data[0] + '<span class="spk">🔊</span><span class="tr">' + data[1] + '</span>';
+      w.addEventListener('click', function(){ tap(w); });
+      w.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(w); }
+      });
+      p.appendChild(w);
+      if (tail) p.appendChild(document.createTextNode(tail));
+    });
+    textEl.appendChild(p);
+  });
+
+  // ---- speech ----------------------------------------------------------
+  var synth = window.speechSynthesis || null;
+  var voiceSel = document.getElementById('voices');
+  var statusEl = document.getElementById('status');
+  var chosen = null, voices = [];
+
+  function rank(v){
+    var id = (v.name + ' ' + v.voiceURI).toLowerCase();
+    var s = 0;
+    if (/^en[-_]us/i.test(v.lang)) s += 50;
+    if (/(^|[^a-z])male([^a-z]|$)|#male|_male/.test(id)) s += 120;
+    if (/female/.test(id)) s -= 60;
+    if (/google/.test(id)) s += 15;
+    if (/natural|neural/.test(id)) s += 10;
+    if (v.localService) s += 2;
+    return s;
+  }
+
+  function refresh(){
+    if (!synth){ statusEl.textContent = 'הדפדפן הזה לא תומך בהקראת טקסט.'; return; }
+    voices = synth.getVoices().filter(function(v){ return /^en([-_]|$)/i.test(v.lang); });
+    voices.sort(function(a,b){ return rank(b) - rank(a); });
+    voiceSel.innerHTML = '';
+    if (!voices.length){
+      statusEl.textContent = 'לא נמצא במכשיר קול אנגלי. ההגייה לא תושמע כאן.';
+      chosen = null;
+      return;
+    }
+    voices.forEach(function(v){
+      var o = document.createElement('option');
+      o.value = v.voiceURI;
+      o.textContent = v.name + ' — ' + v.lang + (rank(v) >= 170 ? ' (גברי)' : '');
+      voiceSel.appendChild(o);
+    });
+    var saved = null;
+    try { saved = localStorage.getItem('tedVoice'); } catch(e){}
+    var pick = voices.filter(function(v){ return v.voiceURI === saved; })[0] || voices[0];
+    chosen = pick;
+    voiceSel.value = pick.voiceURI;
+    var isUS = /^en[-_]us/i.test(pick.lang);
+    var male = rank(pick) >= 170;
+    statusEl.textContent = 'קול פעיל: ' + pick.name + ' (' + pick.lang + ')' +
+      (isUS ? '' : ' — לא נמצא קול en-US במכשיר, נבחר הקול האנגלי הזמין') +
+      (male ? '' : ' — לא נמצא קול גברי, הורדתי את גובה הקול כדי שיישמע נמוך יותר');
+  }
+
+  if (synth){
+    refresh();
+    synth.onvoiceschanged = refresh;
+    setTimeout(refresh, 400);
+    setTimeout(refresh, 1500);
+  }
+
+  voiceSel.addEventListener('change', function(){
+    chosen = voices.filter(function(v){ return v.voiceURI === voiceSel.value; })[0] || null;
+    try { localStorage.setItem('tedVoice', voiceSel.value); } catch(e){}
+    if (chosen){
+      statusEl.textContent = 'קול פעיל: ' + chosen.name + ' (' + chosen.lang + ')';
+      speak('picture');
+    }
+  });
+
+  function speak(word){
+    if (!synth || !chosen) return false;
+    try {
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(word);
+      u.voice = chosen;
+      u.lang = chosen.lang || 'en-US';
+      u.rate = 0.92;
+      u.pitch = (rank(chosen) >= 170) ? 1.0 : 0.75;   // deepen when no male voice exists
+      synth.speak(u);
+      return true;
+    } catch(e){ return false; }
+  }
+
+  function tap(w){
+    var on = w.classList.contains('on');
+    if (on){ w.classList.remove('on'); return; }
+    w.classList.add('on');
+    speak(w.dataset.en);
+  }
+
+  document.getElementById('try').addEventListener('click', function(){ speak('difference'); });
+  document.getElementById('reset').addEventListener('click', function(){
+    document.querySelectorAll('.w.on').forEach(function(w){ w.classList.remove('on'); });
+  });
+})();
+</script>
+</body>
+</html>
