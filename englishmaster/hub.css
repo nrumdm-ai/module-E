@@ -1,0 +1,12 @@
+/* practice hub - 2027-01-01 */
+.hub{display:grid;gap:.6rem;margin:1rem 0 1.1rem}
+.hub-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.8rem;background:#fffdf8;border:1px solid var(--camel);border-radius:1rem;padding:.85rem .95rem;text-decoration:none;color:var(--ink);box-shadow:0 .3rem .9rem #b9a88722;min-height:4.4rem}
+.hub-row:active{transform:translateY(1px)}
+.hub-row svg{width:1.5rem;height:1.5rem;flex:none}
+.hub-text{display:grid;gap:.15rem;text-align:start}
+.hub-title{font-weight:800;font-size:1rem}
+.hub-desc{font-size:.82rem;color:#6b6252;line-height:1.4}
+.hub-go{width:1.6rem;height:1.6rem;border-radius:50%;position:relative;background:#efe6d4}
+.hub-go::after{content:"";position:absolute;inset:0;margin:auto;width:.4rem;height:.4rem;border-right:2px solid #6b6252;border-bottom:2px solid #6b6252;transform:rotate(135deg)}
+.hub-row.vocab svg{color:#3b5bdb}.hub-row.reading svg{color:#0f766e}.hub-row.ted svg{color:#b45309}
+.hub-row.games svg{color:#be123c}.hub-row.class svg{color:#6d28d9}.hub-row.slate svg{color:#334155}
