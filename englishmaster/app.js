@@ -101,7 +101,7 @@ async function ted(r){
     const p=ed.levels[state.level]||ed.levels['4'];
     const lookup=s=>p.glosses[canonical(s)]||'';
     const card=el('article','','panel');
-    card.append(el('p',`${ed.date} · רמה ${state.level}`,"small"),english(el('h2',p.title)),el('p',`בעקבות ההרצאה: ${ed.source_title}`,'small'));
+    card.append(el('p',`${ed.date} · רמה ${state.level}`,"small"),english(el('h2',p.title)),append(el('p','',"small"),el('span','בעקבות ההרצאה: '),english(el('bdi',ed.source_title))));
     for(const para of p.passage.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean)){
       const passage=english(el('p',undefined,'passage'));passage.append(readingTokens(para,lookup,true));card.append(passage);
     }
@@ -111,7 +111,7 @@ async function ted(r){
     const q=english(el('ol',undefined,'questions'));
     for(const item of p.questions)q.append(el('li',item));
     card.append(el('h3','שאלות'),q,el('p','אין תשובות באפליקציה. את התשובות בודקים בכיתה.','small'));
-    card.append(append(el('p','',"small"),link([`ההרצאה המקורית: ${ed.source_title}`,ed.ted_url,'פתיחה באתר TED'],'cta quiet')));
+    card.append(append(el('p','',"small"),link(['פתיחת ההרצאה באתר TED',ed.ted_url,'ההרצאה הרשמית'],'cta quiet')));
     area.replaceChildren(card);
   }
   controls.append(selector('תאריך',editions.map(x=>[x.date,x.date]),editions[0].date,x=>{state.tedDate=x;display();}),selector('רמה',[['3','3 יחידות'],['4','4 יחידות'],['5','5 יחידות']],state.level,x=>{state.level=x;display();}));
