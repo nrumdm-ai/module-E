@@ -91,7 +91,7 @@ function practice(){
     append(el('section','','panel'),el('h2','קישורים חיצוניים'),el('p','המסלול הרשמי, מטלות השבוע וקריאה במקור.',"small"),append(el('div','','stack'),link(links.weekly,'cta quiet'),link(links.weeks,'cta quiet'),link(links.reading,'cta quiet'))));
 }
 async function ted(r){
-  main.append(hero('TED יומי','טקסט חדש כל יום','טקסט מקורי שנכתב בעקבות הרצאה רשמית של TED. ההרצאה עצמה נפתחת בקישור, והטקסט כאן חדש ולא תמלול שלה.'));
+  main.append(hero('TED יומי','טקסט חדש כל יום','טקסט מקורי לכל יום, בהשראת הרצאה רשמית של TED'));
   const d=await runtime.content('ted');if(r!==revision)return;
   const editions=[...d.editions].sort((a,b)=>b.date.localeCompare(a.date));
   if(!editions.length){main.append(el('p','עוד אין טקסטים כאן.','alert'));return;}
@@ -101,7 +101,7 @@ async function ted(r){
     const p=ed.levels[state.level]||ed.levels['4'];
     const lookup=s=>p.glosses[canonical(s)]||'';
     const card=el('article','','panel');
-    card.append(el('p',`${ed.date} · רמה ${state.level}`,"small"),english(el('h2',p.title)),append(el('p','',"small"),el('span','בעקבות ההרצאה: '),english(el('bdi',ed.source_title))));
+    card.append(el('p',`${ed.date} · רמה ${state.level}`,"small"),english(el('h2',p.title)),el('p','בעקבות ההרצאה הרשמית','small'),english(el('p',ed.source_title,'small')));
     for(const para of p.passage.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean)){
       const passage=english(el('p',undefined,'passage'));passage.append(readingTokens(para,lookup,true));card.append(passage);
     }
@@ -110,7 +110,7 @@ async function ted(r){
     card.append(el('h3','מילות מיקוד'),focus);
     const q=english(el('ol',undefined,'questions'));
     for(const item of p.questions)q.append(el('li',item));
-    card.append(el('h3','שאלות'),q,el('p','אין תשובות באפליקציה. את התשובות בודקים בכיתה.','small'));
+    card.append(el('h3','שאלות'),q,el('p','אין תשובות באפליקציה. את התשובות בודקים בכיתה.','small'),el('p','הטקסט כאן חדש ולא תמלול של ההרצאה.','small'));
     card.append(append(el('p','',"small"),link(['פתיחת ההרצאה באתר TED',ed.ted_url,'ההרצאה הרשמית'],'cta quiet')));
     area.replaceChildren(card);
   }
