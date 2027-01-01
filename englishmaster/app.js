@@ -1,7 +1,7 @@
 const main=document.getElementById('main'),dialog=document.getElementById('gloss'),termBox=document.getElementById('term'),meaningBox=document.getElementById('meaning'),sayButton=document.getElementById('say'),speechStatus=document.getElementById('speech-status');
-const pages=['home','words','reading','practice'];
+const pages=['home','words','reading','practice','ted'];
 const links={weekly:['מטלות השבוע','https://nrumdm-ai.github.io/module-E/weekly.html','פתחו את הקישורים המעודכנים באתר המקורי.'],classGame:['משחק המילים של הכיתה','https://nrumdm.wixsite.com/my-site-5/module-e-classroom-pilot','הכניסה דרך אתר הכיתה הקיים.'],activities:['כרטיסיות, חידון והקלדה','https://nrumdm-ai.github.io/module-E/practice.html','תרגול נוסף באתר המקורי.'],weeks:['כל השבועות של התוכנית הרשמית','https://nrumdm-ai.github.io/module-E/index.html','המסלול המלא באתר המקורי.'],reading:['קריאה מודרכת לפי רמה באתר המקורי','https://nrumdm-ai.github.io/module-E/reading.html','גרסת המקור של הקריאה.'],anki:['כרטיסיות Anki','https://nrumdm-ai.github.io/module-E/anki.html','הורדת חפיסות מאתר המקור.']};
-const state={series:'official',week:1,rweek:1,level:'3',mode:'list',quizIndex:0,order:[],activeWord:'',pronounce:false};let revision=0;
+const state={series:'official',week:1,rweek:1,level:'3',tedDate:'',mode:'list',quizIndex:0,order:[],activeWord:'',pronounce:false};let revision=0;
 const el=(tag,text,classes)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(classes)n.className=classes;return n;};
 function append(p,...c){p.append(...c);return p;}
 function link(entry,classes){const a=el('a',entry[0],classes);a.href=entry[1];return a;}
@@ -16,7 +16,7 @@ const runtime = (()=>{
   async function settings(){return settingsPromise||=(fetch('./runtime-config.json').then(r=>{if(!r.ok)throw Error('settings unavailable');return r.json();}).then(c=>{
     if(c.version!==1||!['public','disabled'].includes(c.content?.mode)||c.content.root!=='./'||c.progress?.mode!=='local'||typeof c.progress.key!=='string')throw Error('unsupported deployment settings');return c;
   }).catch(e=>{settingsPromise=undefined;throw e;}));}
-  async function content(name){const c=await settings();if(c.content.mode!=='public'||!['vocabulary','reading'].includes(name))throw Error('content unavailable');
+  async function content(name){const c=await settings();if(c.content.mode!=='public'||!['vocabulary','reading','ted'].includes(name))throw Error('content unavailable');
     if(!files.has(name)){files.set(name,fetch(`${c.content.root}${name}.json`).then(r=>{if(!r.ok)throw Error('content unavailable');return r.json();}).catch(e=>{files.delete(name);throw e;}));}return files.get(name);
   }
   async function progress(){const {progress:c}=await settings();const values=localStorageProvider.read(c.key);return {saved:k=>values[k]===true, save(k,val){if(val)values[k]=true;else delete values[k];localStorageProvider.write(c.key,values);}};}
@@ -73,7 +73,8 @@ function practice(){
   const items=[
     ['vocab','#words?mode=cards','כרטיסיות','מילה באנגלית, תרגום מאחור, ומעבר למילה הבאה'],
     ['reading','#words?mode=quiz','חידון תרגום','ארבע אפשרויות, בחירה אחת נכונה'],
-    ['ted','#words?mode=type','הקלדה','כותבים את המילה באנגלית ובודקים'],
+    ['vocab','#words?mode=type','הקלדה','כותבים את המילה באנגלית ובודקים'],
+    ['ted','#ted','TED יומי באפליקציה','טקסט מקורי, פירוש בלחיצה ועשר שאלות'],
     ['games','#reading','קריאה עם פירוש','לחיצה על כל מילה בקטע ומשפטי שאלות'],
     ['class','https://nrumdm-ai.github.io/module-E/english-games.html','משחקי מילים','זיכרון, צלילה ומשחקי אותיות'],
     ['slate','https://nrumdm-ai.github.io/module-E/anki.html','כרטיסיות Anki','הורדה למכשיר לתרגול לא מקוון']
@@ -89,6 +90,33 @@ function practice(){
   main.append(hero('תרגול','מה מתרגלים עכשיו?','כל התרגולים כאן בתוך האפליקציה. מה שמוביל לאתר חיצוני מסומן בחץ.'),hub,
     append(el('section','','panel'),el('h2','קישורים חיצוניים'),el('p','המסלול הרשמי, מטלות השבוע וקריאה במקור.',"small"),append(el('div','','stack'),link(links.weekly,'cta quiet'),link(links.weeks,'cta quiet'),link(links.reading,'cta quiet'))));
 }
-async function render(){let p=currentPage(),r=++revision;const params=currentParams();if(p==='words')state.mode=['list','cards','quiz','type'].includes(params.mode)?params.mode:'list';for(const a of document.querySelectorAll('nav a[data-page]')){if(a.dataset.page===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}main.replaceChildren();try{if(p==='words')await words(r);else if(p==='reading')await reading(r);else if(p==='practice')practice();else home();}catch{if(r===revision)main.append(el('p','לא ניתן לטעון את החומר. בדקו את החיבור ונסו שוב.','alert'),btn('טעינה מחדש',render));}}
+async function ted(r){
+  main.append(hero('TED יומי','טקסט חדש כל יום','טקסט מקורי שנכתב בעקבות הרצאה רשמית של TED. ההרצאה עצמה נפתחת בקישור, והטקסט כאן חדש ולא תמלול שלה.'));
+  const d=await runtime.content('ted');if(r!==revision)return;
+  const editions=[...d.editions].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!editions.length){main.append(el('p','עוד אין טקסטים כאן.','alert'));return;}
+  const controls=el('div','','tools'),area=el('div');main.append(controls,area);
+  function display(){
+    const ed=editions.find(x=>x.date===state.tedDate)||editions[0];
+    const p=ed.levels[state.level]||ed.levels['4'];
+    const lookup=s=>p.glosses[canonical(s)]||'';
+    const card=el('article','','panel');
+    card.append(el('p',`${ed.date} · רמה ${state.level}`,"small"),english(el('h2',p.title)),el('p',`בעקבות ההרצאה: ${ed.source_title}`,'small'));
+    for(const para of p.passage.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean)){
+      const passage=english(el('p',undefined,'passage'));passage.append(readingTokens(para,lookup,true));card.append(passage);
+    }
+    const focus=english(el('p',undefined,'passage'));
+    for(const w of p.focus){const b=btn(w,()=>gloss(w,lookup(w),true),'term');b.setAttribute('aria-haspopup','dialog');focus.append(b,document.createTextNode(' '));}
+    card.append(el('h3','מילות מיקוד'),focus);
+    const q=english(el('ol',undefined,'questions'));
+    for(const item of p.questions)q.append(el('li',item));
+    card.append(el('h3','שאלות'),q,el('p','אין תשובות באפליקציה. את התשובות בודקים בכיתה.','small'));
+    card.append(append(el('p','',"small"),link([`ההרצאה המקורית: ${ed.source_title}`,ed.ted_url,'פתיחה באתר TED'],'cta quiet')));
+    area.replaceChildren(card);
+  }
+  controls.append(selector('תאריך',editions.map(x=>[x.date,x.date]),editions[0].date,x=>{state.tedDate=x;display();}),selector('רמה',[['3','3 יחידות'],['4','4 יחידות'],['5','5 יחידות']],state.level,x=>{state.level=x;display();}));
+  display();
+}
+async function render(){let p=currentPage(),r=++revision;const params=currentParams();if(p==='words')state.mode=['list','cards','quiz','type'].includes(params.mode)?params.mode:'list';for(const a of document.querySelectorAll('nav a[data-page]')){if(a.dataset.page===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}main.replaceChildren();try{if(p==='words')await words(r);else if(p==='reading')await reading(r);else if(p==='practice')practice();else if(p==='ted')await ted(r);else home();}catch{if(r===revision)main.append(el('p','לא ניתן לטעון את החומר. בדקו את החיבור ונסו שוב.','alert'),btn('טעינה מחדש',render));}}
 addEventListener('hashchange',()=>{if(location.hash==='#main'){main.focus();return;}render();window.scrollTo(0,0);main.focus({preventScroll:true});});render();
 let installEvent;const install=document.getElementById('install');addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;install.hidden=false;});install.addEventListener('click',async()=>{if(!installEvent)return;await installEvent.prompt();installEvent=undefined;install.hidden=true;});addEventListener('appinstalled',()=>{install.hidden=true;});if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
